@@ -1,0 +1,36 @@
+# Example: Tag change notification pipeline
+#
+# Filters for entity change events where a tag is added or removed,
+# then sends the event to a webhook endpoint.
+#
+# Usage:
+#   export WEBHOOK_URL="https://hooks.slack.com/services/T00000/B00000/XXXXX"
+#   python scripts/run_pipeline.py --config config/examples/tag_notification.yaml
+
+name: "tag_notification_pipeline"
+enabled: true
+
+source:
+  type: "kafka"
+  config:
+    connection:
+      bootstrap: "${KAFKA_BOOTSTRAP_SERVERS:-localhost:9092}"
+      schema_registry_url: "${SCHEMA_REGISTRY_URL:-http://localhost:8081}"
+
+filter:
+  event_type: "EntityChangeEvent_v1"
+  event:
+    category: "TAG"
+
+action:
+  type: "webhook"
+  config:
+    url: "${WEBHOOK_URL}"
+    headers:
+      Content-Type: "application/json"
+    timeout_seconds: 10
+
+options:
+  retry_count: 3
+  failure_mode: "CONTINUE"
+  failed_events_dir: "/tmp/logs/datahub/actions"

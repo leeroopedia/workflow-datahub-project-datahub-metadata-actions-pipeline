@@ -1,0 +1,6 @@
+# Core dependencies
+pyyaml>=6.0
+confluent-kafka>=2.0.0    # Optional: only needed for Kafka connectivity
+
+# Testing
+pytest>=7.0

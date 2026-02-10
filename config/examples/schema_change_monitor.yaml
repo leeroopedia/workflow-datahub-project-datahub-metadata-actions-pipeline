@@ -1,0 +1,31 @@
+# Example: Schema change monitoring pipeline
+#
+# Monitors MetadataChangeLog events for schema metadata changes and
+# prints them to the console. Useful for tracking schema drift.
+#
+# Usage:
+#   python scripts/run_pipeline.py --config config/examples/schema_change_monitor.yaml
+
+name: "schema_change_monitor"
+enabled: true
+
+source:
+  type: "kafka"
+  config:
+    connection:
+      bootstrap: "${KAFKA_BOOTSTRAP_SERVERS:-localhost:9092}"
+      schema_registry_url: "${SCHEMA_REGISTRY_URL:-http://localhost:8081}"
+
+filter:
+  event_type: "MetadataChangeLogEvent_v1"
+  event:
+    aspectName: "schemaMetadata"
+
+action:
+  type: "hello_world"
+  config:
+    to_upper: false
+
+options:
+  retry_count: 1
+  failure_mode: "CONTINUE"

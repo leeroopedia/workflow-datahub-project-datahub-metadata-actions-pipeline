@@ -1,0 +1,25 @@
+# Example: Hello World pipeline
+#
+# Prints all entity change events to stdout.
+# This is the simplest possible pipeline, useful for verifying connectivity.
+#
+# Usage:
+#   python scripts/run_pipeline.py --config config/examples/hello_world.yaml
+
+name: "hello_world_pipeline"
+enabled: true
+
+source:
+  type: "kafka"
+  config:
+    connection:
+      bootstrap: "${KAFKA_BOOTSTRAP_SERVERS:-localhost:9092}"
+      schema_registry_url: "${SCHEMA_REGISTRY_URL:-http://localhost:8081}"
+
+filter:
+  event_type: "EntityChangeEvent_v1"
+
+action:
+  type: "hello_world"
+  config:
+    to_upper: false
